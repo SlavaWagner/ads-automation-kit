@@ -34,13 +34,24 @@
 
 ---
 
-## Phase 1 — Antigravity CLI Guard & OAuth2 Setup
+## Phase 1 — Antigravity CLI Guard & Google Cloud OAuth2 Setup (API v26)
 
-`ads-automation-kit` verifies an active Google Antigravity session (`ANTIGRAVITY_*`, `AGY_*`) at startup and reuses the OAuth2 loopback mechanism and `config.json` format from [SlavaWagner/ai-ads-pipeline](https://github.com/SlavaWagner/ai-ads-pipeline):
+> **Developer Token Retired (September 9, 2026):** Google officially retired Google Ads API Developer Tokens on **September 9, 2026**. **No Developer Token and no MCC account are required.** API access and quotas are managed directly via your **Google Cloud Project**.
+
+`ads-automation-kit` targets **Google Ads API v26**, verifies an active Google Antigravity session (`ANTIGRAVITY_*`, `AGY_*`) at startup, and reuses the OAuth2 loopback mechanism and `config.json` format from [SlavaWagner/ai-ads-pipeline](https://github.com/SlavaWagner/ai-ads-pipeline):
 
 - **Loopback OAuth2 consent server** on `http://localhost:8085` (scope: `https://www.googleapis.com/auth/adwords`, offline refresh token).
 - **Automatic token refresh** with a 300-second pre-expiry buffer and single automatic HTTP `401` retry recovery (`src/googleAdsClient.js`).
 - **Gemini / Antigravity Agent Bridge** (`geminiApiKey: "antigravity"` in `config.json`) for interactive LLM copy generation and strategic Q&A.
+
+### Google Cloud Console & OAuth Consent Screen Setup
+
+1. **Create or select a Google Cloud Project** at [https://console.cloud.google.com/](https://console.cloud.google.com/).
+2. **Enable the Google Ads API**: Go to **APIs & Services → Library**, search for **Google Ads API**, and click **Enable**.
+3. **Choose API Access Level** in **Google Cloud Console → Google Ads API → Overview**: **Test Access** (15,000 ops/day on test accounts) is automatic; apply for **Explorer Access** (2,880 ops/day live, usually auto-approved), **Basic Access** (15,000 ops/day, requires brand verification), or **Standard Access** (unlimited).
+4. **Configure the OAuth Consent Screen** (**Google Auth Platform → Branding / Audience / Data Access**): select External or Internal, enter your app name & contact email, add scope `https://www.googleapis.com/auth/adwords`, and add your Google Ads account email under **Test Users** if in External Testing mode.
+5. **Create an OAuth 2.0 Client ID** (**Desktop app**, or **Web application** with Authorized redirect URI `http://localhost:8085`) and copy `clientId` & `clientSecret`.
+6. **Run `ads-automation-kit setup`** with your `customerId` (and optional `loginCustomerId` only if accessing through an MCC) — **no Developer Token needed!** See [SETUP_GUIDE.md](./SETUP_GUIDE.md) for the complete walkthrough.
 
 ### Quick Start
 

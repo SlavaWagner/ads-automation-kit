@@ -79,7 +79,7 @@ async function interactiveSetup() {
   const current = getConfig();
   const cfgPath = resolveConfigPath();
   console.log(chalk.bold.cyan('\n=== ads-automation-kit — Interactive Setup ==='));
-  console.log(chalk.gray('Uses the exact config.json & port 8085 OAuth2 schema as SlavaWagner/ai-ads-pipeline.\n'));
+  console.log(chalk.gray('Google retired Developer Tokens on Sept 9, 2026 — only Google Cloud OAuth2 + Customer ID are required.\n'));
 
   const customerId = await input({
     message: 'Default Google Ads Customer ID (10 digits, hyphens OK):',
@@ -87,13 +87,8 @@ async function interactiveSetup() {
   });
 
   const loginCustomerId = await input({
-    message: 'Manager MCC Login Customer ID (optional):',
+    message: 'Manager MCC Login Customer ID (optional — only if accessing through an MCC):',
     default: current.loginCustomerId || ''
-  });
-
-  const developerToken = await input({
-    message: 'Google Ads Developer Token:',
-    default: current.developerToken || ''
   });
 
   const clientId = await input({
@@ -110,7 +105,7 @@ async function interactiveSetup() {
 
   const googleAdsVersion = await input({
     message: 'Google Ads REST API Version:',
-    default: current.googleAdsVersion || 'v24'
+    default: current.googleAdsVersion || 'v26'
   });
 
   const geminiKey = await password({
@@ -122,10 +117,9 @@ async function interactiveSetup() {
     ...current,
     customerId: normalizeCustomerId(customerId),
     loginCustomerId: normalizeCustomerId(loginCustomerId),
-    developerToken: developerToken.trim(),
     clientId: clientId.trim(),
     clientSecret: clientSecret ? clientSecret.trim() : current.clientSecret,
-    googleAdsVersion: googleAdsVersion.trim() || 'v24',
+    googleAdsVersion: googleAdsVersion.trim() || 'v26',
     geminiApiKey: geminiKey ? geminiKey.trim() : (current.geminiApiKey || 'antigravity')
   };
 
@@ -367,10 +361,10 @@ program
     console.log(chalk.bold.cyan('\n=== ads-automation-kit Diagnostics ===\n'));
     console.log(`Config File:       ${cfgPath} ${fs.existsSync(cfgPath) ? chalk.green('(exists)') : chalk.yellow('(missing)')}`);
     console.log(`Storage Dir:       ${resolveStorageDir()}`);
-    console.log(`API Version:       ${chalk.white(cfg.googleAdsVersion || 'v24')}`);
+    console.log(`API Version:       ${chalk.white(cfg.googleAdsVersion || 'v26')}`);
     console.log(`Customer ID:       ${cfg.customerId ? chalk.green(cfg.customerId) : chalk.yellow('(not set)')}`);
     console.log(`Login Customer ID: ${cfg.loginCustomerId ? chalk.green(cfg.loginCustomerId) : chalk.gray('(none)')}`);
-    console.log(`Developer Token:   ${maskSecret(cfg.developerToken)}`);
+    console.log(`Auth Mode:         ${chalk.green('Google Cloud OAuth2 (No Developer Token Required)')}`);
     console.log(`OAuth Client ID:   ${maskSecret(cfg.clientId)}`);
     console.log(`Refresh Token:     ${maskSecret(cfg.refreshToken)}`);
     console.log(

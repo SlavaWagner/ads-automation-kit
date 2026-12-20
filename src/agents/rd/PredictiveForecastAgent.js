@@ -201,13 +201,12 @@ export class PredictiveForecastAgent extends BaseCliAgent {
       this.printTable(
         ['Forecast Metric', 'Simulated Output'],
         [
-          ['Impressions', fmtNum(m.impressions)],
           ['Clicks', fmtNum(m.clicks)],
           ['Spend', fmtMoney(m.cost)],
-          ['CTR', m.ctr !== null ? fmtPct(m.ctr, 2) : '-'],
+          ['Avg CPC', fmtMoney(m.averageCpc)],
           ['Conversions', fmtNum(m.conversions)]
         ],
-        { title: 'Keyword Planner Predictive Scenario' }
+        { title: 'Keyword Planner Predictive Scenario (API v26)' }
       );
     }
   }

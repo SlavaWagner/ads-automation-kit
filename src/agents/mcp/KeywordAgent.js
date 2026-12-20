@@ -268,14 +268,12 @@ export class KeywordAgent extends BaseCliAgent {
         this.printTable(
           ['Metric', 'Forecast Estimate'],
           [
-            ['Impressions', fmtNum(f.impressions)],
             ['Clicks', fmtNum(f.clicks)],
             ['Cost', fmtMoney(f.cost)],
             ['Avg CPC', fmtMoney(f.averageCpc)],
-            ['CTR', f.ctr !== null ? fmtPct(f.ctr, 2) : '-'],
             ['Estimated Conversions', fmtNum(f.conversions)]
           ],
-          { title: 'Keyword Planner Traffic & Conversion Forecast' }
+          { title: 'Keyword Planner Traffic & Conversion Forecast (API v26)' }
         );
       }
 

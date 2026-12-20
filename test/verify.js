@@ -16,7 +16,8 @@ process.env.ADS_KIT_CONFIG = TMP_CFG;
 process.env.ADS_KIT_STORAGE_DIR = TMP_STORAGE;
 
 import { isRunningInsideAntigravity } from '../src/guard.js';
-import { getConfig, saveConfig } from '../src/config.js';
+import { DEFAULT_CONFIG, getConfig, saveConfig } from '../src/config.js';
+import { resolveContext, buildHeaders } from '../src/googleAdsClient.js';
 import { createToolRegistry } from '../src/mcp/toolRegistry.js';
 import { createAgentRegistry } from '../src/agents/agentRegistry.js';
 import { sanitizeAdCopy, executeWithConfirmation } from '../src/safety.js';
@@ -93,23 +94,34 @@ test('1. Guard allows execution with --inside-agy or AGY_SESSION=1 and blocks ba
   assert.match(bareRun.stdout, /PREREQUISITE REQUIRED: GOOGLE ANTIGRAVITY CLI/);
 });
 
-// 2. Config & Env compatibility with ai-ads-pipeline
-test('2. Config round-trip & ai-ads-pipeline schema compatibility', () => {
+// 2. Config & Env compatibility (API v26, no Developer Token required)
+await asyncTest('2. Config round-trip defaults to v26 and client resolves without developerToken', async () => {
+  assert.strictEqual(DEFAULT_CONFIG.googleAdsVersion, 'v26');
+  assert.strictEqual('developerToken' in DEFAULT_CONFIG, false);
   const ok = saveConfig({
     customerId: '1234567890',
-    developerToken: 'DEV_TOK',
     clientId: 'CLIENT_ID',
     clientSecret: 'CLIENT_SECRET',
     refreshToken: 'REF_TOK',
-    googleAdsVersion: 'v24',
+    accessToken: 'ACCESS_TOK',
+    tokenExpiry: Date.now() + 3600 * 1000,
+    googleAdsVersion: 'v26',
     loginCustomerId: '9999999999',
     geminiApiKey: 'antigravity'
   });
   assert.strictEqual(ok, true);
   const cfg = getConfig();
   assert.strictEqual(cfg.customerId, '1234567890');
-  assert.strictEqual(cfg.googleAdsVersion, 'v24');
+  assert.strictEqual(cfg.googleAdsVersion, 'v26');
   assert.strictEqual(cfg.geminiApiKey, 'antigravity');
+  assert.strictEqual(cfg.developerToken, undefined);
+
+  const ctx = await resolveContext();
+  assert.strictEqual(ctx.version, 'v26');
+  const hdrs = buildHeaders(ctx, ctx.accessToken);
+  assert.strictEqual(hdrs.Authorization, 'Bearer ACCESS_TOK');
+  assert.strictEqual('developer-token' in hdrs, false);
+  assert.strictEqual(hdrs['login-customer-id'], '9999999999');
 });
 
 // 3. ToolRegistry & Exact 56-Tool Completeness
@@ -384,6 +396,10 @@ await asyncTest('13. Live Stdio MCP Server JSON-RPC handshake lists all 56 tools
           if (toolsResp) {
             clearTimeout(timer);
             assert.strictEqual(toolsResp.result.tools.length, 56);
+            const forecastTool = toolsResp.result.tools.find((t) => t.name === 'keyword_planner_forecast_metrics');
+            assert.ok(forecastTool);
+            assert.strictEqual('keyword_plan_network' in (forecastTool.inputSchema?.properties || {}), false);
+            assert.strictEqual('conversion_rate' in (forecastTool.inputSchema?.properties || {}), false);
             child.kill();
             resolve();
           }

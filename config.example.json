@@ -1,10 +1,9 @@
 {
   "customerId": "",
-  "developerToken": "",
   "clientId": "",
   "clientSecret": "",
   "refreshToken": "",
-  "googleAdsVersion": "v24",
+  "googleAdsVersion": "v26",
   "loginCustomerId": "",
   "accessToken": "",
   "tokenExpiry": 0,
