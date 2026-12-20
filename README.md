@@ -16,6 +16,16 @@
 
 `ads-automation-kit` is structured as a strict 5-phase operational pipeline from session authentication to closed-loop optimization:
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/system-circuit-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/system-circuit.png">
+    <img src="docs/images/system-circuit.png" alt="Google Ads Campaign Management CLI Agents — System Circuit" width="100%">
+  </picture>
+  <br>
+  <em>System Circuit Architecture — <a href="docs/system-circuit.html">View interactive standalone widget</a></em>
+</p>
+
 1. **Phase 1 — Antigravity Runtime Guard & OAuth2 Connection** (`src/guard.js`, `src/auth.js`, `src/config.js`)
 2. **Phase 2 — 56-Tool Google Ads MCP Server** (`bin/mcp-server.js`, `src/mcp/toolRegistry.js`)
 3. **Phase 3 — 16 Sequential Paired MCP Domain Agents (`01`–`16`)** (`src/agents/mcp/`)
